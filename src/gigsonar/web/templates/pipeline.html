@@ -1,0 +1,33 @@
+{% extends "base.html" %}{% block title %}Pipeline{% endblock %}
+{% block content %}
+<div class="page" style="max-width:none">
+<header class="phead"><h1>Pipeline</h1><p>Drag a card to the next stage as you work it. Moves save instantly. On a phone, swipe sideways to see every stage.</p></header>
+<div class="cols">
+  {% for st in ['new','contacted','negotiating','won','skipped'] %}
+  <div class="col">
+    <div class="colh"><h2>{{ st | capitalize }}</h2><em id="cnt-{{ st }}">{{ cols[st] | length }}</em></div>
+    <div class="colcards" data-status="{{ st }}" id="col-{{ st }}">
+      {% for lead in cols[st] %}
+      <div class="pcard" data-id="{{ lead.id }}">
+        <div class="frow"><span class="tag b">{{ src_names.get(lead.source, lead.source) }}</span><span class="dim" title="Match score">Score {{ lead.score }}</span></div>
+        <div class="t">{{ lead.title|clean }}</div>
+        {% if lead.budget_max %}<span class="budget">{{ lead.currency or 'USD' }} {{ '{:,.0f}'.format(lead.budget_max) }}</span>{% endif %}
+      </div>
+      {% endfor %}
+      {% if not cols[st] %}<div class="colempty">Nothing here yet. Drag a lead in.</div>{% endif %}
+    </div>
+  </div>
+  {% endfor %}
+</div>
+</div>
+<script>
+document.querySelectorAll('.colcards').forEach(el => {
+  new Sortable(el, { group:'pipe', animation:150, delay:160, delayOnTouchOnly:true, touchStartThreshold:6, filter:'.colempty', onEnd: async (ev) => {
+    const st = ev.to.dataset.status, id = ev.item.dataset.id;
+    await fetch('/api/leads/'+id+'/status', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({status: st})});
+    document.querySelectorAll('.colcards').forEach(c => { document.getElementById('cnt-'+c.dataset.status).textContent = c.querySelectorAll('.pcard').length; });
+    toast('Moved to '+st);
+  }});
+});
+</script>
+{% endblock %}

@@ -1,0 +1,39 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "gigsonar"
+version = "0.1.0"
+description = "Freelance lead radar: watches job sources, scores posts 0-100, alerts you when something is hot."
+readme = "README.md"
+requires-python = ">=3.10"
+license = {text = "MIT"}
+dependencies = [
+    "fastapi>=0.110",
+    "uvicorn[standard]>=0.29",
+    "jinja2>=3.1",
+    "httpx>=0.27",
+    "feedparser>=6.0",
+    "apscheduler>=3.10,<4",
+    "pydantic>=2.6",
+    "pydantic-settings>=2.2",
+    "python-multipart>=0.0.9",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "pytest-asyncio>=0.23", "respx>=0.21", "alembic>=1.13"]
+
+[project.urls]
+Homepage = "https://github.com/Markoksa/gigsonar"
+Issues = "https://github.com/Markoksa/gigsonar/issues"
+
+[project.scripts]
+gigsonar = "gigsonar.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+testpaths = ["tests"]

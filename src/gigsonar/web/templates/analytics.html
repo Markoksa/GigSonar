@@ -1,0 +1,26 @@
+{% extends "base.html" %}{% block title %}Analytics{% endblock %}
+{% block content %}
+<div class="page">
+<header class="phead"><h1>Analytics</h1><p>How your radar is doing. Nothing here needs action.</p></header>
+<div class="grid2 even">
+  <div class="card">
+    <h2>Client posts per day, last 14 days</h2>
+    <div class="bars">{% for b in per_day %}<b style="height:{{ b.pct }}%" class="{{ 'hot' if b.hot }}" title="{{ b.day }}: {{ b.n }}"></b>{% endfor %}</div>
+    <div class="dim" style="margin-top:10px">{{ per_day[0].day }} to today, by the day the client posted. Busiest day: {{ peak.day }} ({{ peak.n }}). Teal bars had at least one hot lead.</div>
+  </div>
+  <div class="card">
+    <h2>Average match score per day</h2>
+    {% if spark %}<svg width="100%" height="96" viewBox="0 0 300 80" preserveAspectRatio="none" style="margin-top:14px"><polyline class="spark" points="{{ spark }}"/></svg>
+    <div class="dim" style="margin-top:10px">{{ spark_note }} A rising line means your keywords and sources are finding better matches.</div>{% else %}<p class="dim" style="margin-top:14px">Needs posts from at least two different days. It will draw itself after a few sweeps.</p>{% endif %}
+  </div>
+  <div class="card">
+    <h2 style="margin-bottom:8px">Keywords that find the most leads</h2>
+    {% if not top_kw %}<p class="dim">Nothing yet. Leads will show here after the first sweep.</p>{% endif %}{% for k in top_kw %}<div class="bar-row"><span class="lbl">{{ k.term }}</span><span class="track"><span class="bar" style="width:{{ k.pct }}%"></span></span><span class="v">{{ k.n }}</span></div>{% endfor %}
+  </div>
+  <div class="card">
+    <h2 style="margin-bottom:8px">Where leads come from</h2>
+    {% if not by_source %}<p class="dim">Nothing yet. Leads will show here after the first sweep.</p>{% endif %}{% for s in by_source %}<div class="bar-row"><span class="lbl">{{ s.name }}</span><span class="track"><span class="bar" style="width:{{ s.pct }}%"></span></span><span class="v">{{ s.n }}</span></div>{% endfor %}
+  </div>
+</div>
+</div>
+{% endblock %}

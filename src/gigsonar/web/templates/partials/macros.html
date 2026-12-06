@@ -1,0 +1,27 @@
+{% macro icon(name) -%}<svg class="i" viewBox="0 0 24 24" aria-hidden="true">{% if name=='radar' %}<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><path d="M12 12l6-6"/>{% elif name=='pipeline' %}<rect x="3" y="4" width="5" height="16" rx="1"/><rect x="10" y="4" width="5" height="10" rx="1"/><rect x="17" y="4" width="4" height="13" rx="1"/>{% elif name=='analytics' %}<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>{% elif name=='keywords' %}<path d="M3 12V4h8l10 10-8 8L3 12z"/><circle cx="7.5" cy="8.5" r="1"/>{% elif name=='sources' %}<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>{% elif name=='settings' %}<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/>{% elif name=='sun' %}<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M19 5l-1.5 1.5M6.5 17.5L5 19"/>{% elif name=='moon' %}<path d="M20 14.5A8 8 0 019.5 4 8 8 0 1020 14.5z"/>{% elif name=='back' %}<path d="M15 5l-7 7 7 7"/>{% elif name=='search' %}<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>{% elif name=='money' %}<path d="M12 3v18M16 7H10a3 3 0 000 6h4a3 3 0 010 6H8"/>{% elif name=='clock' %}<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>{% endif %}</svg>{%- endmacro %}
+
+{% macro ring(score, size=46) -%}
+{%- set cls = 'hot' if score >= hot_t() else 'med' if score >= 50 else 'low' -%}
+{%- set r = (size/2 - 4) -%}
+{%- set c = (2 * 3.14159 * r) | round(1) -%}
+<div class="ring {{ cls }}" style="width:{{size}}px;height:{{size}}px;font-size:{{ (size*0.3)|round|int }}px" title="Match score {{ score }} out of 100. Hot starts at {{ hot_t() }}.">
+  <svg width="{{size}}" height="{{size}}">
+    <circle class="track" cx="{{size/2}}" cy="{{size/2}}" r="{{r}}" fill="none" stroke-width="3.5"/>
+    <circle class="val" cx="{{size/2}}" cy="{{size/2}}" r="{{r}}" fill="none" stroke-width="3.5"
+      stroke-linecap="round" stroke-dasharray="{{c}}" stroke-dashoffset="{{ (c * (1 - score/100)) | round(1) }}"/>
+  </svg>
+  {{ score }}
+</div>
+{%- endmacro %}
+
+{% macro budget(lead) -%}
+{%- if lead.budget_max -%}
+  {%- set cur = lead.currency or 'USD' -%}
+  <span class="budget">{{ cur }} {{ '{:,.0f}'.format(lead.budget_min) }}–{{ '{:,.0f}'.format(lead.budget_max) if lead.budget_min else '{:,.0f}'.format(lead.budget_max) }}</span>
+{%- else -%}<span class="dim">budget not stated</span>{%- endif -%}
+{%- endmacro %}
+
+{% macro ago(ts, now) -%}
+{%- set m = ((now - ts) / 60) | int -%}
+{%- if m < 1 -%}just now{%- elif m < 60 -%}{{ m }}m ago{%- elif m < 1440 -%}{{ (m/60)|int }}h ago{%- else -%}{{ (m/1440)|int }}d ago{%- endif -%}
+{%- endmacro %}

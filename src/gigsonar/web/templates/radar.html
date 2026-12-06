@@ -1,0 +1,38 @@
+{% extends "base.html" %}{% import 'partials/macros.html' as m %}{% block title %}Radar{% endblock %}
+{% block content %}
+{% if total == 0 %}
+<div class="empty"><div>
+  <h1>No leads yet</h1>
+  <p class="mut" style="max-width:420px;margin:0 auto 20px">GigSonar checks your sources on a timer (a "sweep"). Nothing matched yet. Run one now, or load sample leads from Settings to look around.</p>
+  <form method="post" action="/api/sweep" hx-boost="false"><button class="btn">Run a sweep now</button></form>
+</div></div>
+{% else %}
+<div class="split" id="split">
+  <section class="list" aria-label="Leads">
+    <div class="lh">
+      <div class="row1"><h1>Radar <em>{{ stats.hot }} hot</em></h1><span class="live" title="New leads appear here without refreshing"><b></b>Live</span></div>
+      <div class="stats">
+        <div class="stat"><div class="n">{{ stats.new_24h }}</div><small>New today</small></div>
+        <div class="stat"><div class="n" style="color:var(--acc)">{{ stats.hot }}</div><small>Hot ({{ hot_threshold }}+)</small></div>
+        <div class="stat"><div class="n">{{ stats.median_budget or '—' }}</div><small>Usual budget</small></div>
+        <div class="stat"><div class="n">{{ stats.alerts_24h }}</div><small>Alerts sent</small></div>
+      </div>
+      <label class="search">{{ m.icon('search') }}<input id="gsearch" type="search" placeholder="Search leads" aria-label="Search leads" oninput="localFilter()"><kbd>/</kbd></label>
+      <div class="tabs" role="tablist">
+        <button class="tab on" data-f="all" onclick="setTab(this)">All</button>
+        <button class="tab" data-f="hot" onclick="setTab(this)">Hot</button>
+        <button class="tab" data-f="new" onclick="setTab(this)">New</button>
+        <button class="tab" data-f="contacted" onclick="setTab(this)">Contacted</button>
+        <button class="tab" data-f="skipped" onclick="setTab(this)">Skipped</button>
+      </div>
+    </div>
+    <div class="chips"><button class="chip on" onclick="chipFilter(this)">all keywords</button>{% for b in chip_terms %}<button class="chip" onclick="chipFilter(this)">{{ b }}</button>{% endfor %}</div>
+    <div class="items" id="leadlist" data-hot="{{ hot_threshold }}">
+      {% for lead in leads %}{% include 'partials/lead_card.html' %}{% endfor %}
+      <div id="noresults" class="noresults" style="display:none">No leads match this search or filter. Clear the search box or pick another tab.</div>
+    </div>
+  </section>
+  <section class="det" id="detail" aria-label="Lead details"><div class="detempty"><div>Pick a lead on the left to see why it scored the way it did.</div></div></section>
+</div>
+{% endif %}
+{% endblock %}

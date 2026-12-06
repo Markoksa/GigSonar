@@ -1,0 +1,14 @@
+{% import 'partials/macros.html' as m %}
+<div class="lead{% if fresh %} newin{% endif %}" id="lead-{{ lead.id }}" data-id="{{ lead.id }}" data-status="{{ lead.status }}" data-score="{{ lead.score }}"
+     hx-get="/partials/drawer/{{ lead.id }}" hx-target="#detail" hx-select="unset" hx-swap="innerHTML" hx-push-url="false" role="button" tabindex="0">
+  {{ m.ring(lead.score) }}
+  <div class="body">
+    <div class="t">{{ lead.title|clean }} {% if lead.is_sample %}<span class="sample">SAMPLE</span>{% endif %}</div>
+    <div class="meta">
+      <span><span class="dot"></span>{{ srclabel(lead) }}</span>
+      {{ m.budget(lead) }}
+      <span>{{ m.ago(lead.created_at, now) }}</span>
+    </div>
+    <div class="x" hidden>{{ lead.body|clean|truncate(300, True, "…") }}</div>
+  </div>
+</div>

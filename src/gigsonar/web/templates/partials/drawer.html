@@ -1,0 +1,31 @@
+{% import 'partials/macros.html' as m %}
+{% set hot = lead.score >= hot_t() %}
+{% set mx = (lead.explanation | map(attribute='points') | map('abs') | list + [1]) | max %}
+<div class="detin" data-lead="{{ lead.id }}" data-status="{{ lead.status }}">
+  <button class="back" onclick="closeDetail()" aria-label="Back to the list">{{ m.icon('back') }}Radar</button>
+  <div class="pills">
+    <span class="pill">{{ m.icon('sources') }}{{ src_names.get(lead.source, lead.source) }}</span>
+    {% if lead.budget_max %}<span class="pill">{{ m.icon('money') }}{{ lead.currency or 'USD' }} {{ '{:,.0f}'.format(lead.budget_min) if lead.budget_min else '' }}{{ '–' if lead.budget_min else '' }}{{ '{:,.0f}'.format(lead.budget_max) }}</span>{% endif %}
+    <span class="pill">{{ m.icon('clock') }}{{ m.ago(lead.created_at, now) }}</span>
+    {% if lead.is_sample %}<span class="pill" style="color:var(--warn)">SAMPLE</span>{% endif %}
+  </div>
+  <h1>{{ lead.title|clean }}</h1>
+  <div class="big {{ 'hot' if hot }}">
+    <div class="num">{{ lead.score }}</div>
+    <div><b>{{ 'Hot lead' if hot else ('Good match' if lead.score >= 50 else 'Weak match') }}</b><small>{{ 'Worth replying to first.' if hot else ('Worth a look if you have time.' if lead.score >= 50 else 'Probably not for you.') }} Stage: {{ lead.status }}.</small></div>
+  </div>
+  <p class="desc">{{ lead.body|clean|truncate(1200, True, "…") }}</p>
+  <div class="bd">
+    <div class="h4">Why this scored {{ lead.score }} out of 100</div>
+    {% for e in lead.explanation %}
+    <div class="br {{ 'neg' if e.points < 0 }}"><span>{{ e.detail }}</span><i><s style="width:{{ [8, (e.points|abs) / mx * 100] | max | round | int }}%"></s></i><b>{{ e.points if e.points < 0 else '+' ~ e.points }}</b></div>
+    {% endfor %}
+  </div>
+  <div class="act">
+    <a class="btn" href="{{ lead.url }}" target="_blank" rel="noopener" hx-boost="false">Open the original post</a>
+    {% if lead.status != 'contacted' %}<button class="btn ghost" hx-post="/api/leads/{{ lead.id }}/status" hx-vals='{"status":"contacted"}' hx-target="#detail" hx-select="unset" hx-swap="innerHTML">I contacted them</button>{% endif %}
+    {% if lead.status != 'won' %}<button class="btn ghost" hx-post="/api/leads/{{ lead.id }}/status" hx-vals='{"status":"won"}' hx-target="#detail" hx-select="unset" hx-swap="innerHTML">I won it</button>{% endif %}
+    {% if lead.status != 'skipped' %}<button class="btn danger" hx-post="/api/leads/{{ lead.id }}/status" hx-vals='{"status":"skipped"}' hx-target="#detail" hx-select="unset" hx-swap="innerHTML">Not for me</button>{% endif %}
+  </div>
+  <p class="note">You reach out yourself. GigSonar never contacts anyone for you.</p>
+</div>

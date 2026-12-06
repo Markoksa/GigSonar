@@ -1,0 +1,34 @@
+{% extends "base.html" %}{% block title %}Keywords{% endblock %}
+{% block content %}
+<div class="page">
+<header class="phead"><h1>Keywords</h1><p>The skills you sell. Posts that mention them score higher.</p></header>
+<div class="grid2">
+  <div class="card">
+    <form class="frow wrap stackm" method="post" action="/keywords/add" hx-boost="false" style="margin-bottom:22px">
+      <input class="field" name="term" placeholder="A skill you sell, e.g. telegram bot" required style="flex:1 1 220px">
+      <select class="field" name="kind" aria-label="Kind"><option value="include">Look for this</option><option value="exclude">Always skip this</option></select>
+      <button class="btn">Add</button>
+    </form>
+    <div class="h4">Look for these (they raise a lead's score)</div>
+    <div style="margin-bottom:20px">
+      {% for k in include %}<span class="kwchip">{{ k.term }}<form method="post" action="/keywords/del/{{ k.id }}" hx-boost="false" style="display:inline"><button title="Remove {{ k.term }}" aria-label="Remove {{ k.term }}">×</button></form></span>{% endfor %}
+      {% if not include %}<span class="dim">None yet. Add the skills you sell above.</span>{% endif %}
+    </div>
+    <div class="h4">Always skip posts containing these</div>
+    <div>
+      {% for k in exclude %}<span class="kwchip red">{{ k.term }}<form method="post" action="/keywords/del/{{ k.id }}" hx-boost="false" style="display:inline"><button title="Remove {{ k.term }}" aria-label="Remove {{ k.term }}">×</button></form></span>{% endfor %}
+      {% if not exclude %}<span class="dim">None. Add words like "crypto" to hide those posts.</span>{% endif %}
+    </div>
+  </div>
+  <div class="card">
+    <h2>How scoring works</h2>
+    <p class="mut" style="margin:6px 0 12px">Every post gets 0 to 100 points. Leads at {{ hot_t() }} or more are "hot" and can send you an alert (change this in Settings).</p>
+    {% for lbl, w, v in [('Keyword match',100,'up to 40'),('Wants to hire',20,'up to 8'),('Budget',50,'up to 20'),('Freshness',38,'up to 15'),('Source quality',25,'up to 10'),('Urgency',18,'up to 7')] %}
+    <div class="bar-row"><span class="lbl">{{ lbl }}</span><span class="track"><span class="bar" style="width:{{ w }}%"></span></span><span class="v">{{ v }}</span></div>
+    {% endfor %}
+    <div class="bar-row"><span class="lbl">Penalties (tutorials, job ads, spam)</span><span class="track"><span class="bar" style="width:75%;background:var(--bad)"></span></span><span class="v" style="color:var(--bad)">−30 max</span></div>
+    <p class="dim" style="margin-top:12px">Open any lead to see its exact breakdown.</p>
+  </div>
+</div>
+</div>
+{% endblock %}

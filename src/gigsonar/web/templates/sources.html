@@ -1,0 +1,29 @@
+{% extends "base.html" %}{% block title %}Sources{% endblock %}
+{% block content %}
+<div class="page">
+<header class="phead"><h1>Sources</h1><p>A source is a website GigSonar reads for client posts. Turn one off if it is noisy.</p></header>
+<div class="card">
+  <table class="tbl">
+    <thead><tr><th>Source</th><th>Status</th><th>Last checked</th><th>Leads found</th><th>Problems</th><th></th></tr></thead>
+    <tbody>
+      {% for s in sources %}
+      <tr>
+        <td class="s-name"><b>{{ s.label }}</b></td>
+        <td class="s-state">{% if s.enabled %}<span class="tag g">on</span>{% else %}<span class="tag r">off</span>{% endif %}</td>
+        <td class="s-meta mut" data-l="Last checked">{{ s.last_sweep }}</td>
+        <td class="s-meta mut" data-l="Leads found">{{ s.leads_total }}</td>
+        <td class="s-meta dim err" data-l="Problems" title="{{ s.last_error or '' }}">{{ s.last_error or 'None' }}</td>
+        <td class="s-act"><button class="btn ghost sm" hx-post="/api/sources/{{ s.name }}/toggle" hx-swap="none" hx-select="unset" hx-target="this" onclick="this.textContent=this.textContent==='Disable'?'Enable':'Disable'">{{ 'Disable' if s.enabled else 'Enable' }}</button></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  <form class="frow wrap stackm" method="post" action="/sources/add" hx-boost="false" style="margin-top:18px">
+    <input class="field" name="url" placeholder="Add an RSS/Atom feed URL" style="flex:2 1 260px">
+    <input class="field" name="name" placeholder="Name (optional)" style="flex:1 1 140px">
+    <button class="btn ghost">Add feed</button>
+  </form>
+  <p class="dim" style="margin-top:14px">Reddit stays off by default (its rules need a separate agreement). Telegram channels and Upwork email alerts are planned.</p>
+</div>
+</div>
+{% endblock %}

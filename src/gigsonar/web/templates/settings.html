@@ -1,0 +1,29 @@
+{% extends "base.html" %}{% block title %}Settings{% endblock %}{% import 'partials/macros.html' as m %}
+{% block content %}
+<div class="page" style="max-width:760px">
+<header class="phead"><h1>Settings</h1><p>How often GigSonar looks, and when it may bother your phone.</p></header>
+<div class="card">
+  <div class="setrow"><div><div class="t">Appearance</div><div class="dim">Dark is easier on the eyes at night</div></div>
+    <div class="seg" role="group" aria-label="Theme"><button type="button" data-theme-btn="light" onclick="setTheme('light')">{{ m.icon('sun') }}Light</button><button type="button" data-theme-btn="dark" onclick="setTheme('dark')">{{ m.icon('moon') }}Dark</button></div></div>
+  <form method="post" action="/settings/save" hx-boost="false">
+    <div class="setrow"><div><div class="t">How often to check</div><div class="dim">GigSonar reads all your sources this often</div></div>
+      <select class="field" name="sweep_minutes">{% for v in [2,5,15,30,60] %}<option value="{{v}}" {{ 'selected' if cfg.sweep_minutes==v }}>{{ v }} min</option>{% endfor %}</select></div>
+    <div class="setrow"><div><div class="t">Hot lead score</div><div class="dim">Leads at or above this score count as hot and send an alert</div></div>
+      <select class="field" name="hot_threshold">{% for v in [60,70,75,80,85] %}<option value="{{v}}" {{ 'selected' if cfg.hot_threshold==v }}>{{ v }}</option>{% endfor %}</select></div>
+    <div class="setrow"><div><div class="t">Alert limit</div><div class="dim">Most alerts you will get per hour, so your phone stays quiet</div></div>
+      <select class="field" name="max_alerts_per_hour">{% for v in [3,5,10,20] %}<option value="{{v}}" {{ 'selected' if cfg.max_alerts_per_hour==v }}>{{ v }}/hour</option>{% endfor %}</select></div>
+    <div class="setrow"><div><div class="t">Quiet hours</div><div class="dim">Optional. No alerts between these times (24h, like 23:00 to 08:00). Leave empty for alerts any time</div></div>
+      <div class="frow"><input class="field" style="width:96px" name="quiet_from" value="{{ cfg.quiet_from }}" placeholder="23:00" aria-label="Quiet from"><span class="dim">to</span><input class="field" style="width:96px" name="quiet_to" value="{{ cfg.quiet_to }}" placeholder="08:00" aria-label="Quiet until"></div></div>
+    <div class="setrow"><div><div class="t">Telegram alerts</div><div class="dim">To turn on, put your bot token in the .env file (see the README), then restart. Kept out of the database.</div></div>
+      <span class="tag {{ 'g' if cfg.telegram_configured else ('b' if cfg.telegram_waiting else 'r') }}">{{ 'ready' if cfg.telegram_configured else ('send your bot a message' if cfg.telegram_waiting else 'not set up') }}</span></div>
+    <div class="setrow"><div><div class="t">Discord webhook</div><div class="dim">Optional. Alerts can also go to a Discord channel</div></div>
+      <span class="tag {{ 'g' if cfg.discord_configured else 'r' }}">{{ 'ready' if cfg.discord_configured else 'not set up' }}</span></div>
+    <div class="frow wrap stackm" style="margin-top:20px"><button class="btn">Save settings</button>
+      <button class="btn ghost" form="demoform">Load 40 sample leads</button>
+      <button class="btn danger" form="resetform">Delete everything</button></div>
+  </form>
+  <form id="demoform" method="post" action="/demo/load" hx-boost="false"></form>
+  <form id="resetform" method="post" action="/data/reset" hx-boost="false" onsubmit="return confirm('This deletes every lead, keyword and setting. This cannot be undone. Continue?')"></form>
+</div>
+</div>
+{% endblock %}

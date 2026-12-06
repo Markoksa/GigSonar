@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Welcome · GigSonar</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/css/app.css">
+<script>document.documentElement.dataset.theme = localStorage.getItem('gs-theme') || 'dark'</script>
+</head>
+<body>
+<div class="onb">
+  <div class="left">
+    <div class="brand"><i><svg class="i" viewBox="0 0 24 24" style="width:16px;height:16px"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><path d="M12 12l6-6"/></svg></i>GigSonar</div>
+    <div class="step on"><b>1</b>Your keywords</div>
+    <div class="step"><b>2</b>We check sources</div>
+    <div class="step"><b>3</b>Leads appear</div>
+  </div>
+  <div class="right">
+    <h1>Find your first client.</h1>
+    <p class="mut" style="max-width:520px;margin-bottom:28px;font-size:15px">GigSonar watches Freelancer.com, Hacker News and job RSS feeds for posts asking for the skills you sell, gives each one a 0 to 100 match score, and can message you on Telegram when one is hot. It never contacts anyone for you.</p>
+    <form method="post" action="/onboarding/start">
+      <label class="lab" for="kw">What skills do you sell? Separate with commas</label>
+      <input class="field" id="kw" name="keywords" value="telegram bot, web scraper, automation, fastapi, python" style="margin-bottom:16px">
+      <label class="lab" for="ex">Words to skip (optional)</label>
+      <input class="field" id="ex" name="excludes" placeholder="e.g. crypto, nft" style="margin-bottom:24px">
+      <button class="btn">Start the radar</button>
+      <span class="dim" style="margin-inline-start:12px">You can change all of this later under Keywords and Settings.</span>
+    </form>
+  </div>
+</div>
+</body>
+</html>
